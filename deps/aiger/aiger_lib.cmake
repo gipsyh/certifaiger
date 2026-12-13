@@ -1,6 +1,7 @@
 include(FetchContent)
 set(_aiger_fetch_args
-  GIT_REPOSITORY https://github.com/arminbiere/aiger
+  GIT_REPOSITORY https://github.com/gipsyh/aiger
+  GIT_TAG ric3
 )
 
 set(AIGER_DIR "${CMAKE_SOURCE_DIR}/../aiger" CACHE PATH "Path to a local aiger checkout")

@@ -13,8 +13,8 @@ if (EXISTS "${AIGER_DIR}/configure.sh")
 else()
   message(STATUS "Fetching aiger from Git")
   set(_aiger_source_args
-    GIT_REPOSITORY https://github.com/arminbiere/aiger
-    GIT_TAG development
+    GIT_REPOSITORY https://github.com/gipsyh/aiger
+    GIT_TAG ric3
   )
 endif()
 
