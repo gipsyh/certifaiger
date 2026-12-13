@@ -10,6 +10,19 @@ for i in fuzz certified status; do
 done
 "$fuzz" >/dev/null || exit 1
 [ $# -lt 1 ] && echo "usage: $(basename "$0") <model checker> [<cores>=8]" && exit 0
+if [[ ! -x "$1" ]]; then
+  echo "$(basename "$0"): model checker is not executable: $1" >&2
+  exit 1
+fi
+
+# Keep each worker in its own process group for cleanup on macOS.
+if ! command -v setsid >/dev/null; then
+  command -v python3 >/dev/null || { echo "Need setsid or python3" >&2; exit 1; }
+  setsid() {
+    exec python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' "$@"
+  }
+fi
+
 cleanup() {
   local st="$1"
   echo
@@ -43,12 +56,11 @@ if [ $old_bugs -gt 0 ]; then
   echo $(basename "$0"): "run rm -r $bugs"
 fi
 echo
-"$MC" --range >"$options" 2>/dev/null
-sed -i \
+"$MC" --range 2>/dev/null | sed \
   -e '/verbosity/d' \
   -e '/certificate/d' \
   -e '/trace/d' \
-  "$options"
+  >"$options" || exit 1
 i=0
 while [ $i -lt "$n" ]; do
   setsid "$fuzz" "$MC" &
